@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoAlternatif PRO</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#020617;
+color:white;
+}
+
+/* HERO ALANI */
+.hero{
+padding:50px 20px;
+text-align:center;
+background:linear-gradient(135deg,#022c22,#064e3b);
+}
+
+.hero h1{
+font-size:28px;
+color:#22c55e;
+margin-bottom:10px;
+}
+
+.hero p{
+opacity:0.8;
+max-width:600px;
+margin:auto;
+}
+
+.cta{
+margin-top:20px;
+padding:12px 25px;
+border:none;
+border-radius:25px;
+background:#22c55e;
+color:black;
+font-weight:bold;
+cursor:pointer;
+}
+
+/* ŞOK BİLGİLER */
+.info-box{
+margin:20px;
+padding:20px;
+background:#111827;
+border-radius:15px;
+text-align:center;
+font-size:14px;
+color:#facc15;
+}
+
+/* ARAMA */
+.container{
+max-width:700px;
+margin:auto;
+padding:20px;
+}
+
+input{
+width:100%;
+padding:15px;
+border-radius:10px;
+border:none;
+background:#1e293b;
+color:white;
+margin-bottom:20px;
+font-size:16px;
+}
+
+.card{
+background:#1e293b;
+padding:15px;
+border-radius:15px;
+margin-bottom:15px;
+transition:0.3s;
+}
+
+.card:hover{
+transform:scale(1.02);
+}
+
+.bad{color:#f87171;}
+.good{color:#22c55e;}
+</style>
+</head>
+
+<body>
+
+<!-- 🔥 HERO -->
+<div class="hero">
+<h1>🌍 Dünyayı Kurtarmak Seninle Başlar</h1>
+<p>
+Her gün kullandığın ürünler doğayı yok ediyor olabilir. 
+Ama küçük değişikliklerle büyük fark yaratabilirsin.
+</p>
+<button class="cta" onclick="scrollToSearch()">Alternatifleri Keşfet</button>
+</div>
+
+<!-- ⚠️ ŞOK GERÇEK -->
+<div class="info-box" id="info">
+⏳ Her yıl 8 milyon ton plastik okyanuslara karışıyor...
+</div>
+
+<!-- 🔍 ARAMA -->
+<div class="container" id="searchArea">
+<input type="text" id="search" placeholder="Ürün ara (örn: plastik)">
+<div id="results"></div>
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCFp4oHYalBK0vOhqfIV3G4djh3hTsfDjs",
+  authDomain: "sinanxlord-site.firebaseapp.com",
+  projectId: "sinanxlord-site",
+  storageBucket: "sinanxlord-site.firebasestorage.app",
+  messagingSenderId: "917262484111",
+  appId: "1:917262484111:web:6958298b242198b6c526fa",
+  measurementId: "G-7LD7653MD0"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+let urunler = [];
+
+/* 🔥 Firebase veri çek */
+async function veriCek(){
+  try{
+    const snapshot = await getDocs(collection(db, "urunler"));
+    snapshot.forEach(doc => urunler.push(doc.data()));
+  }catch(e){
+    console.log("fallback aktif");
+  }
+}
+
+/* 🔥 300+ veri */
+function generateBigData(){
+  const base = [
+    ["Plastik Şişe","Doğaya zarar verir",["Cam şişe","Matara"]],
+    ["Poşet","Yüzlerce yıl çözünmez",["Bez çanta"]],
+    ["Pipet","Deniz canlılarını öldürür",["Metal pipet"]],
+    ["Fast Fashion","Aşırı üretim çevreyi kirletir",["İkinci el"]],
+    ["Islak Mendil","Mikroplastik içerir",["Bez"]],
+  ];
+
+  let big = [];
+  for(let i=0;i<60;i++){
+    base.forEach(item=>{
+      big.push({
+        name: item[0]+" "+i,
+        bad: item[1],
+        good: item[2]
+      });
+    });
+  }
+  return big;
+}
+
+await veriCek();
+
+if(urunler.length === 0){
+  urunler = generateBigData();
+}
+
+/* 🔍 arama */
+const search = document.getElementById("search");
+const results = document.getElementById("results");
+
+search.addEventListener("input", ()=>{
+  const val = search.value.toLowerCase();
+  results.innerHTML = "";
+
+  const filtered = urunler.filter(u =>
+    u.name.toLowerCase().includes(val)
+  ).slice(0,50);
+
+  filtered.forEach(u=>{
+    results.innerHTML += `
+    <div class="card">
+      <h3>${u.name}</h3>
+      <p class="bad">❌ ${u.bad}</p>
+      <p class="good">✅ ${u.good.join(", ")}</p>
+    </div>
+    `;
+  });
+});
+
+/* 🎯 scroll */
+window.scrollToSearch = function(){
+  document.getElementById("searchArea").scrollIntoView({behavior:"smooth"});
+}
+
+/* ⚠️ dönen bilgiler */
+const infos = [
+"Her yıl 8 milyon ton plastik okyanusa gidiyor",
+"1 plastik şişe doğada 450 yıl kalır",
+"Dünya nüfusu her yıl daha fazla tüketiyor",
+"Geri dönüşüm yapılmazsa kaynaklar tükenir",
+"Küçük değişiklikler büyük etki yaratır"
+];
+
+let i=0;
+setInterval(()=>{
+  document.getElementById("info").innerText = infos[i];
+  i = (i+1) % infos.length;
+},3000);
+
+</script>
+
+</body>
+  </html>
